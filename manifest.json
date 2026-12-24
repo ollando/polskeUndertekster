@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Polske undertekster",
+  "description": "Oversetter norsk TV og strømming til polske undertekster.",
+  "version": "1.1",
+  "minimum_chrome_version": "138",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://tv.nrk.no/*",
+        "https://nrksuper.no/*",
+        "https://*.nrksuper.no/*",
+        "https://play.tv2.no/*",
+        "https://*.netflix.com/*",
+        "https://*.disneyplus.com/*",
+        "https://*.hbomax.com/*",
+        "https://*.max.com/*",
+        "https://*.primevideo.com/*",
+        "https://*.viaplay.no/*",
+        "https://*.viaplay.com/*",
+        "https://*.skyshowtime.com/*",
+        "https://*.discoveryplus.com/*",
+        "https://tv.apple.com/*",
+        "https://*.youtube.com/*",
+        "https://*.strim.no/*",
+        "https://*.vgtv.no/*",
+        "https://tv.vg.no/*",
+        "https://*.twitch.tv/*",
+        "https://*.vimeo.com/*",
+        "https://*.mubi.com/*"
+      ],
+      "js": [
+        "polsk.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
