@@ -1,6 +1,6 @@
 # Undertekster på ditt språk
 
-Chrome-utvidelse som oversetter norsk TV og strømming til undertekster på 38 språk. Polsk er forhåndsvalgt.
+Chrome-utvidelse som oversetter undertekster og tale på strømmesider. Velg språk som **fra → til**. Med **Auto** gjenkjennes språket det oversettes fra. Polsk er forhåndsvalgt som målspråk.
 
 ## Installer
 
@@ -10,17 +10,19 @@ Chrome-utvidelse som oversetter norsk TV og strømming til undertekster på 38 s
 
 ## Bruk
 
-1. Start et program og slå på norsk teksting i spilleren.
-2. Velg språk i panelet øverst, og trykk **Undertekster**. Første gang du bruker et språk, laster Chrome ned en språkpakke.
+1. Start et program og slå på teksting i spilleren.
+2. Velg språket du vil ha til høyre for pilen, og trykk **Undertekster**. Første gang du bruker et språkpar, laster Chrome ned en språkpakke.
 3. Sett videoen i fullskjerm. Beveg musen for å få fram panelet igjen.
 
-Finnes det ingen norsk teksting, trykk **Lyd**, velg fanen og la «Del lyd» stå på. **Mikrofon** er reserven. `A−`/`A+` endrer størrelsen, pilene flytter teksten, og `×` gjør panelet lite.
+Trykk på den aktive knappen igjen for å stoppe. Finnes det ingen teksting, trykk **Lyd**, velg fanen og la deling av lyd stå på. **Mikrofon** er reserven. Tekststørrelse og høyde ligger under innstillingsikonet, og krysset skjuler panelet.
+
+**Auto** gjelder undertekster. Chromes talegjenkjenning må vite språket på forhånd, så **Lyd** og **Mikrofon** antar norsk hvis ikke et annet språk er gjenkjent. Er talen på et annet språk, velg det til venstre for pilen.
 
 ## Språk
 
-Arabisk, bengali, bulgarsk, dansk, engelsk, finsk, fransk, gresk, hebraisk, hindi, indonesisk, italiensk, japansk, kannada, kinesisk (forenklet), kinesisk (tradisjonell), koreansk, kroatisk, litauisk, marathi, nederlandsk, polsk, portugisisk, rumensk, russisk, slovakisk, slovensk, spansk, svensk, tamil, telugu, thai, tsjekkisk, tyrkisk, tysk, ukrainsk, ungarsk, vietnamesisk.
+Arabisk, bengali, bulgarsk, dansk, engelsk, finsk, fransk, gresk, hebraisk, hindi, indonesisk, italiensk, japansk, kannada, kinesisk (forenklet), kinesisk (tradisjonell), koreansk, kroatisk, litauisk, marathi, nederlandsk, norsk, polsk, portugisisk, rumensk, russisk, slovakisk, slovensk, spansk, svensk, tamil, telugu, thai, tsjekkisk, tyrkisk, tysk, ukrainsk, ungarsk, vietnamesisk.
 
-Urdu, persisk, punjabi, swahili, javanesisk, gujarati, malayalam, hausa, tagalog, amharisk, malayisk, burmesisk står også i listen, men er ikke blant språkene Chromes innebygde oversetter støtter. De slås på automatisk hvis Chrome får støtte for dem.
+Urdu, persisk, punjabi, swahili, javanesisk, gujarati, malayalam, hausa, tagalog, amharisk, malayisk, burmesisk står også i listen over målspråk, men er ikke blant språkene Chromes innebygde oversetter støtter. De slås på automatisk hvis Chrome får støtte for dem.
 
 ## Sider
 
@@ -41,11 +43,11 @@ Bruk helst HDMI. Cast-knappen i spilleren sender bare videoen, uten den oversatt
 1. [Pobierz plik zip](https://github.com/ollando/polskeUndertekster/archive/refs/heads/main.zip) i rozpakuj go.
 2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera**.
 3. Kliknij **Załaduj rozpakowane** i wybierz folder z plikiem `manifest.json`.
-4. Uruchom program, włącz norweskie napisy, wybierz **Polski** i kliknij **Undertekster**.
+4. Uruchom program, włącz napisy, wybierz **Polski** po prawej stronie strzałki i kliknij **Undertekster**.
 
 ## In English
 
 1. [Download the zip file](https://github.com/ollando/polskeUndertekster/archive/refs/heads/main.zip) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the folder containing `manifest.json`.
-4. Start a programme, turn on Norwegian subtitles, choose your language and click **Undertekster**.
+4. Start a programme, turn on subtitles, choose your language to the right of the arrow and click **Undertekster**.
