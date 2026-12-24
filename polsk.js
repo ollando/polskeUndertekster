@@ -228,6 +228,7 @@
   const area = v => { const r = v.getBoundingClientRect(); return r.width * r.height; };
   let subEls = [], lastScan = 0;
   const SUB = /subtitle|caption|undertekst|teksting|text-track|texttrack|timedtext|cue/i;
+  const CLOCK = 'time,[role=timer],[role=slider],[role=progressbar],[class*=duration i],[class*=progress i],[class*=timeline i]';
   const OTHER = /^(en|sv|da|fi|is|de|fr|es|pl|it|pt|nl|uk|ru|ar)([-a-z]|$)/i;   // spor på andre språk hoppes over
   const UI = 'button,a,label,select,input,li,[role=menu],[role=dialog],[role=radio],[role=menuitem],[role=menuitemradio]';
   function scan() {
@@ -261,7 +262,8 @@
     const hits = subEls.filter(e => {
       if (!e.isConnected || e.querySelector(UI)) return false;
       const t = e.innerText;
-      if (!t || !t.trim() || t.length > 260) return false;
+      if (!t || t.length > 260 || !/\p{L}/u.test(t)) return false;   // uten bokstaver: klokke, varighet o.l.
+      if (e.matches(CLOCK)) return false;
       const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       return r.width && x > v.left && x < v.right && y > v.top && y < v.bottom &&
         (!e.checkVisibility || e.checkVisibility({ visibilityProperty: true }));
@@ -269,6 +271,7 @@
     const outer = hits.filter(e => !hits.some(o => o !== e && o.contains(e)));
     return clean(outer.map(e => e.innerText).join(' '));
   }
+  let trackVideo = null, trackSrc = '';     // videoen der undertekstsporet har vist seg å virke
   let last = '', startedAt = 0, found = false;
   function readSubs() {
     let text = '';
@@ -287,7 +290,10 @@
         }
       }
     }
-    if (!text) text = domText();
+    if (text) { trackVideo = video; trackSrc = video.currentSrc; }
+    // Virker sporet, betyr tomt spor at ingen snakker. Da skal ikke siden leses.
+    const works = t && trackVideo === video && video && trackSrc === video.currentSrc;
+    if (!text && !works) text = domText();
     if (text && !found) { found = true; ready(); }
     if (!found && Date.now() - startedAt > 25000) {
       startedAt = Infinity;
