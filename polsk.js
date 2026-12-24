@@ -1,11 +1,71 @@
 (() => {
   'use strict';
-  if (window.__nrkPolsk) return;
-  window.__nrkPolsk = true;
+  if (window.__undertekster) return;
+  window.__undertekster = true;
+
+  // ---------- Språk: [kode, eget navn, norsk navn] ----------
+  const LANGS = [
+    ["en", "English", "engelsk"],
+    ["zh", "简体中文", "kinesisk, forenklet"],
+    ["zh-Hant", "繁體中文", "kinesisk, tradisjonell"],
+    ["hi", "हिन्दी", "hindi"],
+    ["es", "Español", "spansk"],
+    ["ar", "العربية", "arabisk"],
+    ["fr", "Français", "fransk"],
+    ["bn", "বাংলা", "bengali"],
+    ["pt", "Português", "portugisisk"],
+    ["id", "Bahasa Indonesia", "indonesisk"],
+    ["ru", "Русский", "russisk"],
+    ["de", "Deutsch", "tysk"],
+    ["ja", "日本語", "japansk"],
+    ["mr", "मराठी", "marathi"],
+    ["vi", "Tiếng Việt", "vietnamesisk"],
+    ["te", "తెలుగు", "telugu"],
+    ["tr", "Türkçe", "tyrkisk"],
+    ["ta", "தமிழ்", "tamil"],
+    ["ko", "한국어", "koreansk"],
+    ["it", "Italiano", "italiensk"],
+    ["th", "ไทย", "thai"],
+    ["kn", "ಕನ್ನಡ", "kannada"],
+    ["pl", "Polski", "polsk"],
+    ["uk", "Українська", "ukrainsk"],
+    ["nl", "Nederlands", "nederlandsk"],
+    ["ro", "Română", "rumensk"],
+    ["cs", "Čeština", "tsjekkisk"],
+    ["el", "Ελληνικά", "gresk"],
+    ["hu", "Magyar", "ungarsk"],
+    ["sv", "Svenska", "svensk"],
+    ["he", "עברית", "hebraisk"],
+    ["bg", "Български", "bulgarsk"],
+    ["da", "Dansk", "dansk"],
+    ["fi", "Suomi", "finsk"],
+    ["sk", "Slovenčina", "slovakisk"],
+    ["hr", "Hrvatski", "kroatisk"],
+    ["lt", "Lietuvių", "litauisk"],
+    ["sl", "Slovenščina", "slovensk"]
+  ];
+  // Slås på automatisk den dagen Chrome støtter dem.
+  const LATER = [
+    ["ur", "اردو", "urdu"],
+    ["fa", "فارسی", "persisk"],
+    ["pa", "ਪੰਜਾਬੀ", "punjabi"],
+    ["sw", "Kiswahili", "swahili"],
+    ["jv", "Basa Jawa", "javanesisk"],
+    ["gu", "ગુજરાતી", "gujarati"],
+    ["ml", "മലയാളം", "malayalam"],
+    ["ha", "Hausa", "hausa"],
+    ["tl", "Tagalog", "tagalog"],
+    ["am", "አማርኛ", "amharisk"],
+    ["ms", "Bahasa Melayu", "malayisk"],
+    ["my", "မြန်မာ", "burmesisk"]
+  ];
+  const NAME = new Map([...LANGS, ...LATER].map(([c, , n]) => [c, n.split(',')[0]]));
+  const RTL = /^(ar|he|fa|ur)$/;
 
   // ---------- Innstillinger ----------
-  const S = { size: 34, lift: 90, min: false };
+  const S = { size: 34, lift: 90, min: false, lang: 'pl' };
   try { Object.assign(S, JSON.parse(localStorage.getItem('nrkPolsk') || '{}')); } catch {}
+  if (!NAME.has(S.lang)) S.lang = 'pl';
   const save = () => { try { localStorage.setItem('nrkPolsk', JSON.stringify(S)); } catch {} };
 
   // ---------- Skjermbilde ----------
@@ -20,10 +80,10 @@
   const root = host.attachShadow({ mode: 'open' });
   const box = el('div', 'position:fixed;transform:translateX(-50%);text-align:center;font-family:Arial,sans-serif;font-weight:600;line-height:1.35;color:#fff');
   const line = el('span', 'background:rgba(0,0,0,.82);padding:.12em .4em;border-radius:.15em;-webkit-box-decoration-break:clone;box-decoration-break:clone');
-  line.id = 'polsk'; line.lang = 'pl';
+  line.id = 'oversatt';
   box.append(line);
   const panel = el('div', 'position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:max-content;max-width:94vw;background:#14202e;color:#fff;padding:8px 12px;border-radius:10px;font:14px Arial,sans-serif;pointer-events:auto;transition:opacity .3s;box-shadow:0 2px 12px #0008');
-  const status = el('span', 'margin:0 6px;max-width:460px', 'Velg kilde for polsk tekst:');
+  const status = el('span', 'margin:0 6px;max-width:460px', 'Velg språk og kilde:');
   status.id = 'status';
   const btn = (id, text, fn, title) => {
     const b = el('button', 'font:600 14px Arial,sans-serif;padding:7px 11px;border:0;border-radius:7px;background:#dce9f7;color:#0b1826;cursor:pointer', text);
@@ -32,7 +92,20 @@
     return b;
   };
   const say = t => { status.textContent = t; wake(); };
-  panel.append(status,
+  const pick = el('select', 'font:600 14px Arial,sans-serif;padding:6px 8px;border:0;border-radius:7px;background:#fff;color:#0b1826;max-width:230px');
+  pick.id = 'sprak'; pick.title = 'Språk på undertekstene'; pick.setAttribute('aria-label', pick.title);
+  const opt = ([c, own, no]) => { const o = el('option', '', `${own} (${no})`); o.value = c; return o; };
+  pick.append(...[...LANGS].sort((a, b) => a[2].localeCompare(b[2], 'nb')).map(opt));
+  const later = el('optgroup'); later.label = 'Støttes ikke av Chrome ennå';
+  later.append(...LATER.map(l => { const o = opt(l); o.disabled = true; return o; }));
+  pick.append(later);
+  pick.value = S.lang;
+  pick.addEventListener('change', () => { pick.blur(); setLang(pick.value); });
+  if ('Translator' in self) for (const o of [...later.children])
+    Translator.availability({ sourceLanguage: 'no', targetLanguage: o.value })
+      .then(a => { if (a !== 'unavailable') { o.disabled = false; later.before(o); if (S.lang === o.value) pick.value = o.value; } if (!later.children.length) later.remove(); })
+      .catch(() => {});
+  panel.append(status, pick,
     btn('tekst', 'Undertekster', () => begin('tekst'), 'Oversetter de norske undertekstene i spilleren'),
     btn('lyd', 'Lyd', () => begin('lyd'), 'Tolker lyden i fanen'),
     btn('mik', 'Mikrofon', () => begin('mik'), 'Lytter med mikrofonen'),
@@ -42,7 +115,7 @@
     btn('opp', '↑', () => { S.lift = Math.min(600, S.lift + 20); save(); }, 'Flytt teksten opp'),
     btn('ned', '↓', () => { S.lift = Math.max(0, S.lift - 20); save(); }, 'Flytt teksten ned'),
     btn('skjul', '×', () => { S.min = true; save(); wake(); }, 'Gjør panelet lite'));
-  const pill = btn('vis', 'PL', () => { S.min = false; save(); wake(); }, 'Åpne polske undertekster');
+  const pill = btn('vis', S.lang.toUpperCase(), () => { S.min = false; save(); wake(); }, 'Åpne undertekster');
   pill.style.cssText += ';position:fixed;top:12px;right:12px;pointer-events:auto;transition:opacity .3s';
   panel.style.display = pill.style.display = 'none';   // vises først når siden har en video
   root.append(box, panel, pill);
@@ -74,25 +147,47 @@
   function wake() {
     fade(true);
     clearTimeout(idle);
-    idle = setTimeout(() => { if (mode || (video && !video.paused)) fade(false); }, 5000);
+    idle = setTimeout(() => {
+      if (root.activeElement === pick) { idle = setTimeout(() => { pick.blur(); wake(); }, 10000); return; }   // menyen er åpen
+      if (mode || (video && !video.paused)) fade(false);
+    }, 5000);
   }
   addEventListener('mousemove', wake, { passive: true, capture: true });
 
   // ---------- Oversettelse ----------
-  let translator = null;
+  let translator = null, active = null;     // active = språket translator oversetter til
   const cache = new Map();
   async function getTranslator() {
-    if (translator) return translator;
+    const lang = S.lang;
+    if (translator && active === lang) return;
     if (!('Translator' in self)) throw new Error('Denne nettleseren mangler oversetteren. Bruk Google Chrome på PC eller Mac, oppdatert til nyeste versjon.');
-    const pair = { sourceLanguage: 'no', targetLanguage: 'pl' };
+    const pair = { sourceLanguage: 'no', targetLanguage: lang };
     const a = await Translator.availability(pair);
-    if (a === 'unavailable') throw new Error('Chrome kan ikke oversette norsk til polsk på denne maskinen.');
-    if (a !== 'available') say('Laster ned polsk språkpakke (bare første gang) …');
-    translator = await Translator.create({
+    if (a === 'unavailable') throw new Error(`Chrome kan ikke oversette norsk til ${NAME.get(lang)} på denne maskinen.`);
+    if (a !== 'available') say(`Laster ned språkpakke for ${NAME.get(lang)} (bare første gang) …`);
+    const t = await Translator.create({
       ...pair,
-      monitor(m) { m.addEventListener('downloadprogress', e => say(`Laster ned språkpakke: ${Math.round(e.loaded * 100)} %`)); }
+      monitor(m) { m.addEventListener('downloadprogress', e => { if (S.lang === lang) say(`Laster ned språkpakke: ${Math.round(e.loaded * 100)} %`); }); }
     });
-    return translator;
+    if (S.lang !== lang) { t.destroy?.(); return getTranslator(); }   // byttet språk underveis
+    translator?.destroy?.();
+    translator = t; active = lang; cache.clear();
+    line.lang = lang; line.dir = RTL.test(lang) ? 'rtl' : 'ltr';
+  }
+  const ready = () => say(`Undertekster på ${NAME.get(active)} ✓`);
+  async function setLang(lang) {
+    S.lang = lang; save();
+    pill.textContent = lang.toUpperCase();
+    if (!mode) { say('Velg kilde:'); return; }
+    try {
+      await getTranslator();
+      if (!mode || S.lang !== lang) return;
+      last = ''; show(''); ready();
+    } catch (e) {
+      if (S.lang !== lang) return;
+      if (active) { S.lang = pick.value = active; save(); pill.textContent = active.toUpperCase(); }
+      say(e.name === 'NotAllowedError' ? 'Chrome trenger et nytt klikk. Velg språket en gang til.' : e.message);
+    }
   }
   function translate(text) {
     if (!cache.has(text)) {
@@ -108,12 +203,17 @@
     const n = ++seq;
     clearTimeout(clearTimer);
     if (!text) { shownSeq = n; line.textContent = ''; return; }
-    let pl;
-    try { pl = await translate(text); } catch { say('En setning kunne ikke oversettes.'); return; }
-    if (!mode || n < shownSeq) return;      // nyere tekst er allerede vist
+    const lang = active;
+    let out;
+    try { out = await translate(text); } catch { if (lang === active) say('En setning kunne ikke oversettes.'); return; }
+    if (!mode || lang !== active || n < shownSeq) return;      // nyere tekst er allerede vist
     shownSeq = n;
-    if (tail) { const w = pl.split(/\s+/); if (w.length > 18) pl = '… ' + w.slice(-18).join(' '); }
-    line.textContent = pl;
+    if (tail) {
+      const w = out.split(/\s+/);
+      if (/^(zh|ja|th)/.test(lang)) { if (out.length > 60) out = '…' + [...out].slice(-60).join(''); }   // skrives uten mellomrom
+      else if (w.length > 18) out = '… ' + w.slice(-18).join(' ');
+    }
+    line.textContent = out;
     if (hold) { clearTimeout(clearTimer); clearTimer = setTimeout(() => { line.textContent = ''; }, hold); }
   }
 
@@ -188,7 +288,7 @@
       }
     }
     if (!text) text = domText();
-    if (text && !found) { found = true; say('Polsk tekst er på ✓'); }
+    if (text && !found) { found = true; ready(); }
     if (!found && Date.now() - startedAt > 25000) {
       startedAt = Infinity;
       say('Fant ingen undertekster. Slå på norsk teksting i spilleren, eller trykk «Lyd».');
@@ -211,7 +311,7 @@
       if (!text) return;
       if (!cur.isFinal && Date.now() - lastInterim < 600) return;
       lastInterim = Date.now();
-      if (!found) { found = true; say('Polsk tekst er på ✓'); }
+      if (!found) { found = true; ready(); }
       show(text, { tail: true, hold: 7000 });
     };
     r.onerror = e => {
