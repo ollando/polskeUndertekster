@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Undertekster på ditt språk",
   "description": "Oversetter undertekster og tale på strømmesider til språket du velger.",
-  "version": "1.3",
+  "version": "1.3.1",
   "minimum_chrome_version": "138",
   "content_scripts": [
     {
@@ -11,6 +11,7 @@
         "https://nrksuper.no/*",
         "https://*.nrksuper.no/*",
         "https://play.tv2.no/*",
+        "https://*.filmoteket.no/*",
         "https://*.netflix.com/*",
         "https://*.disneyplus.com/*",
         "https://*.hbomax.com/*",

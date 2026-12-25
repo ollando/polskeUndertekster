@@ -26,7 +26,7 @@ Urdu, persisk, punjabi, swahili, javanesisk, gujarati, malayalam, hausa, tagalog
 
 ## Sider
 
-NRK TV, NRK Super, TV 2 Play, Netflix, Disney+, HBO Max, Prime Video, Viaplay, SkyShowtime, Discovery+, Apple TV, YouTube, Strim, VGTV, Twitch, Vimeo og MUBI.
+NRK TV, NRK Super, TV 2 Play, Filmoteket, Netflix, Disney+, HBO Max, Prime Video, Viaplay, SkyShowtime, Discovery+, Apple TV, YouTube, Strim, VGTV, Twitch, Vimeo og MUBI.
 
 Utvidelsen er testet på etterlignede spillere, ikke på de ekte sidene. Undertekster kan derfor svikte på enkelte av dem. Flere sider legges til under `matches` i `manifest.json`.
 
