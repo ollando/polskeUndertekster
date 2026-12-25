@@ -115,6 +115,8 @@
     button[aria-pressed=true] { background: #f4f4f5; color: #18181b; }
     .strek { width: 1px; height: 18px; background: rgba(255,255,255,.14); margin: 0 4px; }
     #status { padding: 6px 12px; font-size: 12.5px; line-height: 1.4; color: #d4d4d8; max-width: 460px; text-align: center; border-radius: 9px; }
+    #melding { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); padding: 10px 16px; max-width: 80vw; font-size: 14px; color: #f4f4f5; }
+    #melding[hidden] { display: none; }
     #valg { padding: 12px 16px; display: grid; grid-template-columns: auto 180px; gap: 10px 16px; align-items: center; }
     input { accent-color: #f4f4f5; width: 100%; margin: 0; cursor: pointer; }
     #vis { position: fixed; top: 16px; right: 16px; display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #f4f4f5; transition: opacity .25s; }
@@ -515,11 +517,29 @@
     layout();
   }
 
+  // ---------- Feilsøking for Filmoteket ----------
+  // Spilleren kan ligge i en ramme. Der kjører en egen kopi av programmet, som melder fra hit.
+  const TOP = window === window.top, bornAt = Date.now();
+  let frameHasVideo = false, told = false;
+  if (TOP) addEventListener('message', e => { if (e.data === 'undertekster:video') { frameHasVideo = true; note.hidden = true; } });
+  const note = el('div', { id: 'melding', className: 'flate', hidden: true });
+  root.append(note);
+  function diagnose() {
+    if (!TOP) { if (video && !told) { told = true; window.top.postMessage('undertekster:video', '*'); } return; }
+    if (!/(^|\.)filmoteket\.no$/.test(location.hostname)) return;
+    if (video || frameHasVideo) { note.hidden = true; return; }
+    const frames = [...deep(document)].filter(e => e.tagName === 'IFRAME' && area(e) > 60000);
+    if (Date.now() - bornAt < 8000 || !(frames.length || /play|watch|player/i.test(location.pathname))) return;
+    const hosts = frames.map(f => { try { return new URL(f.src, location.href).hostname || 'uten adresse'; } catch { return 'ukjent'; } });
+    note.textContent = 'Undertekster 1.4: Fant ingen video. ' + (hosts.length ? 'Spilleren ligger i: ' + hosts.join(', ') : 'Ingen rammer på siden.');
+    note.hidden = false;
+  }
+
   status.hidden = true;
   place(); wake();
   setInterval(() => {
     if (!host.isConnected) place();
-    if (Date.now() - lastScan > (mode === 'tekst' ? 1500 : 3000) || (video && !video.isConnected)) scan();
+    if (Date.now() - lastScan > (mode === 'tekst' ? 1500 : 3000) || (video && !video.isConnected)) { scan(); diagnose(); }
     layout();
     if (mode === 'tekst') readSubs();
   }, 150);
